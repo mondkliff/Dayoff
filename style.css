@@ -129,10 +129,9 @@ main#app { max-width: 1120px; margin: 0 auto; padding: 36px 24px 80px; }
   letter-spacing: -0.3px;
   margin: 0 0 8px;
 }
-#loginForm { margin-top: 22px; display: flex; gap: 10px; }
+#loginForm { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
 #employeeNumberInput {
-  flex: 1;
-  min-width: 0;
+  width: 100%;
   padding: 11px 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
@@ -147,6 +146,8 @@ main#app { max-width: 1120px; margin: 0 auto; padding: 36px 24px 80px; }
   box-shadow: 0 0 0 3px var(--primary-soft);
 }
 .error-text { color: var(--danger); font-size: 13px; margin-top: 14px; }
+
+#loginForm .btn-primary { width: 100%; padding-top: 12px; padding-bottom: 12px; }
 
 .btn-primary {
   background: var(--primary);
