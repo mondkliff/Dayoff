@@ -394,6 +394,18 @@ async function employeeRemaining(number, quota) {
 }
 
 async function handleReviewAction(action, reqId, dateStr) {
+  if (action === "approve") {
+    const reqs = mgrRequestsByDate[dateStr] || [];
+    const target = reqs.find(r => r.id === reqId);
+    const emp = target ? mgrEmployees[target.employeeNumber] : null;
+    if (target && emp) {
+      const remaining = await employeeRemaining(target.employeeNumber, Number(emp.quota) || 0);
+      if (remaining <= 0) {
+        alert(`Can't approve — ${emp.name} has no remaining days left (currently ${remaining}).`);
+        return;
+      }
+    }
+  }
   const statusMap = { approve: "approved", reject: "rejected", undo: "pending" };
   await updateDoc(doc(db, "requests", reqId), { status: statusMap[action] });
   await selectManagerMonth(mgrActiveMonth);
