@@ -65,7 +65,7 @@ button, input { font-family: inherit; font-size: inherit; }
   gap: 10px;
 }
 .brand-mark {
-  width: 30px;
+  width: 60px;
   height: 30px;
   border-radius: 9px;
   background: linear-gradient(155deg, var(--primary), var(--primary-dark));
