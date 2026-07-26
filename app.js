@@ -249,10 +249,13 @@ let mgrRequestsByDate = {}; // date -> [ {id, employeeNumber, status, ...} ]
 let mgrEmployees = {}; // number -> {name, quota, isManager}
 let mgrMonthClosed = false;
 
+let mgrMonthStatuses = {}; // key -> closed bool (cache, avoids refetching on every click)
+
 async function initManagerView() {
   await loadRoster();
   mgrActiveMonth = currentMonthKey();
-  await renderMonthList();
+  await loadMonthStatuses();
+  renderMonthList();
   await selectManagerMonth(mgrActiveMonth);
 
   $("addEmployeeBtn").addEventListener("click", () => openEmployeeModal(null));
@@ -265,27 +268,42 @@ function managerMonthKeys() {
   return keys;
 }
 
-async function renderMonthList() {
+async function loadMonthStatuses() {
+  const keys = managerMonthKeys();
+  const entries = await Promise.all(keys.map(async key => {
+    const snap = await getDoc(doc(db, "months", key));
+    return [key, snap.exists() ? !!snap.data().closed : false];
+  }));
+  mgrMonthStatuses = Object.fromEntries(entries);
+}
+
+function renderMonthList() {
   const box = $("monthList");
   box.innerHTML = "";
-  const keys = managerMonthKeys();
-  for (const key of keys) {
-    const snap = await getDoc(doc(db, "months", key));
-    const closed = snap.exists() ? !!snap.data().closed : false;
+  managerMonthKeys().forEach(key => {
+    const closed = !!mgrMonthStatuses[key];
     const item = document.createElement("button");
     item.className = "month-list-item" + (key === mgrActiveMonth ? " active" : "") + (closed ? " closed" : "");
+    item.dataset.month = key;
     item.innerHTML = `<span>${monthLabel(key)}</span><span class="status-dot"></span>`;
     item.addEventListener("click", () => selectManagerMonth(key));
     box.appendChild(item);
-  }
+  });
+}
+
+function setActiveMonthInList(key) {
+  document.querySelectorAll("#monthList .month-list-item").forEach(el => {
+    el.classList.toggle("active", el.dataset.month === key);
+  });
 }
 
 async function selectManagerMonth(key) {
   mgrActiveMonth = key;
-  await renderMonthList();
+  setActiveMonthInList(key);
 
   const monthSnap = await getDoc(doc(db, "months", key));
   mgrMonthClosed = monthSnap.exists() ? !!monthSnap.data().closed : false;
+  mgrMonthStatuses[key] = mgrMonthClosed;
 
   const q = query(collection(db, "requests"), where("month", "==", key));
   const snap = await getDocs(q);
@@ -417,6 +435,8 @@ async function onToggleMonth() {
   if (!next && !confirm("Reopen this month? Employees will be able to add and withdraw requests again.")) return;
   if (next && !confirm("Close this month? Employees will no longer be able to add new requests.")) return;
   await setDoc(doc(db, "months", mgrActiveMonth), { closed: next }, { merge: true });
+  mgrMonthStatuses[mgrActiveMonth] = next;
+  renderMonthList();
   await selectManagerMonth(mgrActiveMonth);
 }
 
