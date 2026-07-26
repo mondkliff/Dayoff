@@ -132,6 +132,7 @@ main#app { max-width: 1120px; margin: 0 auto; padding: 36px 24px 80px; }
 #loginForm { margin-top: 22px; display: flex; gap: 10px; }
 #employeeNumberInput {
   flex: 1;
+  min-width: 0;
   padding: 11px 14px;
   border: 1.5px solid var(--border);
   border-radius: var(--radius-sm);
